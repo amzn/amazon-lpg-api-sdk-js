@@ -1,0 +1,57 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Weekly, so the newest-in-range job sees a new dependency release between pull requests.
+  schedule:
+    - cron: '17 6 * * 1'
+
+permissions:
+  contents: read
+
+# A newer push to a pull request cancels its older run; pushes to main and the weekly run each get their own group, so
+# neither cancels the other.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # The locked dependencies on the oldest Node the package supports (engines: >=24.5.0), the newest Node 24 and
+    # the newest Node 26.
+    name: npm test (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['24.5.0', '24.x', '26.x']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      # Node 24.5.0 ships npm 11.5.1, which leaves out the platform binary of rolldown (a vitest dependency) when it
+      # installs this lockfile, so the tests cannot start. Install with a pinned newer npm; the tests still run on the
+      # matrix Node.
+      - run: npx --yes npm@11.21.3 ci
+      - run: npm test
+
+  newest-in-range:
+    # What a new install gets: the newest versions the dependency ranges allow (npm ignores package-lock.json, and
+    # does not rewrite it), so a new minor of jose, @smithy/signature-v4 or the AWS SDK that breaks the SDK shows here
+    # before users see it. Dev dependencies are exact pins; their own dependencies float too.
+    name: npm test (newest versions in range, Node 24.x)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.x
+      - run: npm install --no-package-lock
+      - run: npm ls --all
+      - run: npm test

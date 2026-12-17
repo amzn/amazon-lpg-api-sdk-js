@@ -1,0 +1,15 @@
+# Dependabot's pull requests say which updates are available. main is replaced by each pull request from the
+# source the releases are made from (see CONTRIBUTING.md, "How contributions are merged"), so maintainers apply an
+# update there and close the pull request, rather than merge it here.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

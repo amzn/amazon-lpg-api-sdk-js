@@ -1,0 +1,39 @@
+{
+ "source": "Recorded from the Java SDK 1.0.0 (github.com/amzn/amazon-lpg-api-sdk-java, tag v1.0.0), JDK 17, by a small Java harness (not published) that called DefaultLendingPartnerGatewayClient.verifyBankAccount and verifyWithLockAndConfirm (the overloads that take a VerificationKey) against canned responses, and recorded the request each sent: secureHashPayload is the payload claim of the RS256 JWS inside its secureHash (Java: HashUtils.hmacSha256Base64(verificationKey.getSecretKeyBytes(), hmacInput), the key being the Base64-decoded secretKey), verificationType the wire text it sent. hmacInput is what Java builds: the account number, or String.format(\"%s::%s\", routingNumber, accountNumber). The secret and the numbers are synthetic (021000021 and 026009593 are publicly listed US routing numbers).",
+ "rows": [
+  {
+   "method": "verifyBankAccount",
+   "secretKey": "c2VjcmV0LWtleS1mb3ItdGhlLWtpdC0zMi1ieXRlcyE=",
+   "accountNumber": "000123456789",
+   "hmacInput": "000123456789",
+   "verificationType": "BANK_ACCOUNT_NUMBER",
+   "secureHashPayload": "ArJ37NbKwpV5gerQhFstEXVWc5O4I547Td7PqarfAm0="
+  },
+  {
+   "method": "verifyBankAccount",
+   "secretKey": "c2VjcmV0LWtleS1mb3ItdGhlLWtpdC0zMi1ieXRlcyE=",
+   "routingNumber": "021000021",
+   "accountNumber": "000123456789",
+   "hmacInput": "021000021::000123456789",
+   "verificationType": "BANK_IDENTIFIER::BANK_ACCOUNT_NUMBER",
+   "secureHashPayload": "R1Ftp65NXa4NhACt0BheSJgUfLkfr+UUECu2L75CMwM="
+  },
+  {
+   "method": "verifyWithLockAndConfirm",
+   "secretKey": "c2VjcmV0LWtleS1mb3ItdGhlLWtpdC0zMi1ieXRlcyE=",
+   "accountNumber": "000987654321",
+   "hmacInput": "000987654321",
+   "verificationType": "BANK_ACCOUNT_NUMBER",
+   "secureHashPayload": "vPsmGM63PKu/SFHGC8wxb90QGxTlHJRhAuTLGG/4uyY="
+  },
+  {
+   "method": "verifyWithLockAndConfirm",
+   "secretKey": "c2VjcmV0LWtleS1mb3ItdGhlLWtpdC0zMi1ieXRlcyE=",
+   "routingNumber": "026009593",
+   "accountNumber": "000987654321",
+   "hmacInput": "026009593::000987654321",
+   "verificationType": "BANK_IDENTIFIER::BANK_ACCOUNT_NUMBER",
+   "secureHashPayload": "blVufpCf4c6ojkoEmdZ5b46tucw/Xam4fs7xA3ZRR0c="
+  }
+ ]
+}

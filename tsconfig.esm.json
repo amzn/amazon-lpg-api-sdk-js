@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "module": "nodenext", "moduleResolution": "nodenext", "rootDir": ".build/esm/src", "outDir": "dist/esm" },
+  "include": [".build/esm/src"]
+}

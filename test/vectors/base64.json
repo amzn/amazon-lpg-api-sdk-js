@@ -1,0 +1,177 @@
+{
+ "source": "Recorded with JDK 17 by a small Java harness (not published): java.util.Base64.getDecoder().decode(in), the decoder the Java SDK 1.0.0 (github.com/amzn/amazon-lpg-api-sdk-java, tag v1.0.0) uses. hex null = Java throws.",
+ "base64": [
+  {
+   "in": "",
+   "hex": ""
+  },
+  {
+   "in": "QQ==",
+   "hex": "41"
+  },
+  {
+   "in": "QQ",
+   "hex": "41"
+  },
+  {
+   "in": "QUI=",
+   "hex": "4142"
+  },
+  {
+   "in": "QUI",
+   "hex": "4142"
+  },
+  {
+   "in": "QUJD",
+   "hex": "414243"
+  },
+  {
+   "in": "Zm9vYmFy",
+   "hex": "666f6f626172"
+  },
+  {
+   "in": "Zm9vYg",
+   "hex": "666f6f62"
+  },
+  {
+   "in": "Zm9vYmE",
+   "hex": "666f6f6261"
+  },
+  {
+   "in": "a+/b",
+   "hex": "6befdb"
+  },
+  {
+   "in": "////",
+   "hex": "ffffff"
+  },
+  {
+   "in": "+++/",
+   "hex": "fbefbf"
+  },
+  {
+   "in": "Q",
+   "hex": null
+  },
+  {
+   "in": "QUJDR",
+   "hex": null
+  },
+  {
+   "in": "QQ=",
+   "hex": null
+  },
+  {
+   "in": "QQ===",
+   "hex": null
+  },
+  {
+   "in": "Q===",
+   "hex": null
+  },
+  {
+   "in": "=",
+   "hex": null
+  },
+  {
+   "in": "==",
+   "hex": null
+  },
+  {
+   "in": "QUJD=",
+   "hex": null
+  },
+  {
+   "in": "QUJD==",
+   "hex": null
+  },
+  {
+   "in": "Zm9vYg=",
+   "hex": null
+  },
+  {
+   "in": "Zm9vYmE==",
+   "hex": null
+  },
+  {
+   "in": "QQ==QQ==",
+   "hex": null
+  },
+  {
+   "in": "QQ=a",
+   "hex": null
+  },
+  {
+   "in": "a-_b",
+   "hex": null
+  },
+  {
+   "in": "QUJD\n",
+   "hex": null
+  },
+  {
+   "in": " QUJD",
+   "hex": null
+  },
+  {
+   "in": "QU JD",
+   "hex": null
+  },
+  {
+   "in": "QUJD\r\n",
+   "hex": null
+  },
+  {
+   "in": "QUJ\u00e9",
+   "hex": null
+  },
+  {
+   "in": "QR==",
+   "hex": "41"
+  },
+  {
+   "in": "QUJ=",
+   "hex": "4142"
+  },
+  {
+   "in": "AA==",
+   "hex": "00"
+  },
+  {
+   "in": "AAAA",
+   "hex": "000000"
+  },
+  {
+   "in": "c2VjcmV0LWtleS1mb3ItdGhlLWtpdC0zMi1ieXRlcyE=",
+   "hex": "7365637265742d6b65792d666f722d7468652d6b69742d33322d627974657321"
+  },
+  {
+   "in": "c2VjcmV0LWtleS1mb3ItdGhlLWtpdC0zMi1ieXRlcyE",
+   "hex": "7365637265742d6b65792d666f722d7468652d6b69742d33322d627974657321"
+  },
+  {
+   "in": "QUJDREVGR0hJSktMTU5PUFE=",
+   "hex": "4142434445464748494a4b4c4d4e4f5051"
+  },
+  {
+   "in": "QUJDREVGR0hJSktMTU5PUA==",
+   "hex": "4142434445464748494a4b4c4d4e4f50"
+  },
+  {
+   "in": "QUJDREVGR0hJSktMTU5PUA",
+   "hex": "4142434445464748494a4b4c4d4e4f50"
+  },
+  {
+   "in": "c2VjcmV0LWtleS1m\nb3ItdGhlLWtpdC0zMi1ieXRlcyE=",
+   "hex": null
+  },
+  {
+   "in": "c2VjcmV0LWtleS1mb3ItdGhlLWtpdC0zMi1ieXRlcyE=\n",
+   "hex": null
+  },
+  {
+   "in": "c2VjcmV0LWtleS1mb3ItdGhlLWtpdC0zMi1ieXRlcy=E",
+   "hex": null
+  }
+ ]
+}
