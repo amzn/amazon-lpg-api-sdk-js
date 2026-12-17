@@ -1,0 +1,37 @@
+{
+ "source": "Recorded from the Java SDK 1.0.0 (github.com/amzn/amazon-lpg-api-sdk-java, tag v1.0.0) by a small Java harness (not published). status: the exception the Java client throws for a Lending Partner Gateway (LPG) error response with that status and body (src/main/java/com/amazon/lending/http/exception/impl/LPGExceptionConverter.java:41-76), recorded against a local HTTP server that sends that status, the IANA reason phrase (418: RFC 2324's) and the body; the phrases in the messages are that server's, which Java prints as received. javaMessage is \"<status> <reason phrase>\\n<body>\": it was recorded with google-http-client 1.19 on the classpath, not the 1.47.1 that the 1.0.0 pom.xml declares; 1.19's HttpResponseException writes no request line. A run on 1.47.1 throws the same classes, and its messages differ only by a \"<METHOD> <url>\" line after the status line; this SDK leaves the URL out on purpose (README \"Differences from Java\"). messages: the constants of tst/com/amazon/lending/testsupport/SdkMessages.java:24-38 (the exact strings the Java SDK's tests pin) except TKZ_NO_BANK_ACCOUNT_ENCRYPTION, plus INVALID_RESOURCE_ID and PROD_TEST_ROUTE, the literals in src/main/java/com/amazon/lending/client/impl/DefaultLendingPartnerGatewayClient.java:942 and :924.",
+ "regenerate": "Maintainers only: the Java harness that recorded this file is not published. Procedure: for each status, call any Java client operation against a local HTTP server that answers with that status, reason phrase and body, and record the exception's class and message (drop the \"<METHOD> <url>\" line on 1.47.1); copy the message constants from the two Java files named in source.",
+ "status": [
+  {"status": 400, "body": "{\"message\":\"simulated 400\"}", "javaClass": "LPGInvalidRequestException", "javaMessage": "400 Bad Request\n{\"message\":\"simulated 400\"}"},
+  {"status": 401, "body": "{\"message\":\"simulated 401\"}", "javaClass": "LPGUnknownErrorException", "javaMessage": "401 Unauthorized\n{\"message\":\"simulated 401\"}"},
+  {"status": 403, "body": "{\"message\":\"simulated 403\"}", "javaClass": "LPGForbiddenException", "javaMessage": "403 Forbidden\n{\"message\":\"simulated 403\"}"},
+  {"status": 404, "body": "{\"message\":\"simulated 404\"}", "javaClass": "LPGInvalidRequestException", "javaMessage": "404 Not Found\n{\"message\":\"simulated 404\"}"},
+  {"status": 409, "body": "{\"message\":\"simulated 409\"}", "javaClass": "LPGUnknownErrorException", "javaMessage": "409 Conflict\n{\"message\":\"simulated 409\"}"},
+  {"status": 412, "body": "{\"message\":\"simulated 412\"}", "javaClass": "LPGUnknownErrorException", "javaMessage": "412 Precondition Failed\n{\"message\":\"simulated 412\"}"},
+  {"status": 418, "body": "{\"message\":\"simulated 418\"}", "javaClass": "LPGUnknownErrorException", "javaMessage": "418 I'm a teapot\n{\"message\":\"simulated 418\"}"},
+  {"status": 429, "body": "{\"message\":\"simulated 429\"}", "javaClass": "LPGThrottledRequestException", "javaMessage": "429 Too Many Requests\n{\"message\":\"simulated 429\"}"},
+  {"status": 500, "body": "{\"message\":\"simulated 500\"}", "javaClass": "LPGNonTransientServiceException", "javaMessage": "500 Internal Server Error\n{\"message\":\"simulated 500\"}"},
+  {"status": 502, "body": "{\"message\":\"simulated 502\"}", "javaClass": "LPGTransientServiceException", "javaMessage": "502 Bad Gateway\n{\"message\":\"simulated 502\"}"},
+  {"status": 503, "body": "{\"message\":\"simulated 503\"}", "javaClass": "LPGUnknownErrorException", "javaMessage": "503 Service Unavailable\n{\"message\":\"simulated 503\"}"},
+  {"status": 504, "body": "{\"message\":\"simulated 504\"}", "javaClass": "LPGUnknownErrorException", "javaMessage": "504 Gateway Timeout\n{\"message\":\"simulated 504\"}"},
+  {"status": 301, "body": "{\"message\":\"simulated 301\"}", "javaClass": "LPGUnknownErrorException", "javaMessage": "301 Moved Permanently\n{\"message\":\"simulated 301\"}"}
+ ],
+ "messages": {
+  "FAILED_TO_ENCRYPT": "Failed to encrypt payload",
+  "UNABLE_TO_PERFORM_ENCRYPTION": "Unable to perform encryption",
+  "FAILED_TO_DECRYPT": "Failed to decrypt payload",
+  "FAILED_TO_PARSE_PAYLOAD": "Failed to parse payload",
+  "FAILED_TO_RETRIEVE_PAYLOAD": "Failed to retrieve payload",
+  "FAILED_TO_GET_ENCRYPTION_KEY": "Failed to get encryption key",
+  "FAILED_TO_GET_VERIFICATION_KEY": "Failed to get verification key",
+  "FAILED_TO_SIGN": "Failed to sign payload",
+  "FAILED_TO_SIGN_LEGACY": "Failed to sign payload with RSA signature",
+  "FAILED_TO_VERIFY": "Failed to verify signature",
+  "INVALID_JWE_ALGORITHM": "Invalid JWE algorithm: ",
+  "INVALID_ENCRYPTION_METHOD": "Invalid encryption method: ",
+  "INVALID_JWS_ALGORITHM": "Invalid JWS algorithm: ",
+  "KEY_TOO_LARGE": "Key exceeds maximum allowed size",
+  "INVALID_RESOURCE_ID": "Invalid resource ID",
+  "PROD_TEST_ROUTE": "Invalid endpoint; only non-production endpoints are supported for this API."
+ }
+}

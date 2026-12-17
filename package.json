@@ -1,0 +1,86 @@
+{
+  "name": "@amazon/amazon-lpg-api-sdk-js",
+  "version": "1.0.0",
+  "description": "TypeScript SDK for the Amazon Lending Partner Gateway (LPG) API",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amzn/amazon-lpg-api-sdk-js.git"
+  },
+  "homepage": "https://github.com/amzn/amazon-lpg-api-sdk-js#readme",
+  "bugs": {
+    "url": "https://github.com/amzn/amazon-lpg-api-sdk-js/issues"
+  },
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24.5.0"
+  },
+  "sideEffects": false,
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/cjs/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write \"**/*.{ts,mts,cts,js,mjs,cjs}\"",
+    "format:check": "prettier --check \"**/*.{ts,mts,cts,js,mjs,cjs}\"",
+    "pretest": "npm run format:check && npm run lint && npm run build && tsc -p tsconfig.json && api-extractor run",
+    "test": "vitest run --coverage",
+    "prepack": "npm run build",
+    "api": "npm run build && api-extractor run",
+    "api:update": "npm run build && api-extractor run --local"
+  },
+  "dependencies": {
+    "@aws-sdk/credential-providers": "^3.1169.0",
+    "@smithy/signature-v4": "^5.7.5",
+    "jose": "^6.2.17"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@microsoft/api-extractor": "7.60.1",
+    "@types/node": "24.19.2",
+    "@vitest/coverage-v8": "5.1.0",
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.0"
+  },
+  "keywords": [
+    "amazon",
+    "lending",
+    "lpg"
+  ],
+  "overrides": {
+    "minimatch": "11.0.9"
+  },
+  "peerDependencies": {
+    "@types/node": "*"
+  },
+  "peerDependenciesMeta": {
+    "@types/node": {
+      "optional": true
+    }
+  }
+}

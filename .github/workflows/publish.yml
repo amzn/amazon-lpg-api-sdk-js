@@ -1,0 +1,217 @@
+name: Publish to npm
+on:
+  # A push to main (the squash-merge of a pull request) whose package.json carries a version that has no v<version>
+  # tag yet and is not on npm, i.e. the version bump of a release pull request, starts the release. The `check` job
+  # makes any other push to main a no-op: the later jobs are skipped and the run is green.
+  push:
+    branches: [main]
+  # Manual runs, from main ("Use workflow from: main"): a dry run, or a re-try while the version is not on npm yet.
+  workflow_dispatch:
+    inputs:
+      dryRun:
+        description: "Build, test and pack only: npm publish --dry-run, no tag, no GitHub Release."
+        required: true
+        type: boolean
+        default: true
+
+# The release is gated by main's branch protection (a pull request with an approval, squash-merge only): the workflow
+# then publishes, and only after that tags the commit it published (v<version>, annotated, by github-actions[bot]) and
+# creates the GitHub Release.
+#
+# npm trusted publishing (OIDC): no NPM_TOKEN or other secret. One-time setup, by an owner of the npm package
+# @amazon/amazon-lpg-api-sdk-js, on npmjs.com (package Settings, Trusted Publisher):
+#   - add a GitHub Actions trusted publisher: organization amzn, repository amazon-lpg-api-sdk-js, workflow
+#     publish.yml, environment release;
+#   - npm attaches a trusted publisher to a package that exists: if @amazon/amazon-lpg-api-sdk-js is not on npm
+#     yet, an owner publishes the first version by hand, with 2FA, from this workflow's dry-run artifact
+#     (npm publish <tgz> --access public; that version has no provenance), then adds the trusted publisher;
+#   - after the first trusted publish has worked, set Publishing access to "Require two-factor authentication and
+#     disallow tokens", so that only this workflow (and owners with 2FA) can publish.
+# On GitHub: main's branch protection is the release gate (a pull request with an approval, stale approvals
+# dismissed on a new push, squash-merge only, no bypass); an environment named `release` limited to the branch main
+# (Settings, Environments, deployment branches); and a tag ruleset on v* that blocks updates and deletions (the
+# workflow creates the tags; a v* tag made by hand on a version not on npm yet makes that version a no-op).
+#
+# Re-runs: a run that failed before `publish` succeeded published nothing; fix the cause and re-run it (or start a
+# manual run from main) while the version is not on npm. If `publish` succeeded and `tag-and-release` failed, use
+# "Re-run failed jobs" on that run: a new run would see the version on npm and do nothing.
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+
+jobs:
+  check:
+    # Decides whether this run is a release. Runs without id-token or write permission.
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.v.outputs.release }}
+      version: ${{ steps.v.outputs.version }}
+      sha: ${{ steps.v.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.x
+      - id: v
+        name: Is this a new version?
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          VERSION=$(node -p 'require("./package.json").version')
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::package.json version $VERSION is not X.Y.Z"; exit 1; }
+          # Already released (tagged, or on npm): nothing to do. git ls-remote exits 2 only when the tag is missing.
+          TAGGED=0
+          git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" > /dev/null || TAGGED=$?
+          [ "$TAGGED" -eq 0 ] || [ "$TAGGED" -eq 2 ] || { echo "::error::could not list the tags of origin"; exit 1; }
+          # npm view prints the version when it is published and nothing when it is not; an unpublished package is
+          # E404. Any other failure (a registry outage) stops the run rather than being read as "not on npm".
+          # Only stdout says whether it is published (stderr may carry notices); stderr is read only on a failure.
+          ON_NPM=2
+          NPM_ERR=$(mktemp)
+          if NPM_OUT=$(npm view "@amazon/amazon-lpg-api-sdk-js@$VERSION" version --registry https://registry.npmjs.org 2>"$NPM_ERR"); then
+            [ -z "$NPM_OUT" ] || ON_NPM=0
+          elif ! grep -q E404 "$NPM_ERR"; then
+            echo "::error::could not ask npm whether $VERSION is published"; exit 1
+          fi
+          rm -f "$NPM_ERR"
+          if [ "$TAGGED" -eq 0 ] || [ "$ON_NPM" -eq 0 ]; then
+            if [ "$TAGGED" -ne "$ON_NPM" ]; then
+              # E.g. a first version published by hand, or tag-and-release not re-run: no run repairs this.
+              echo "::warning::$VERSION is tagged or on npm, but not both: tag, publish or release it by hand."
+            fi
+            echo "::notice::$VERSION is already tagged or on npm: not a release, nothing to do."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          [ "$REF" = refs/heads/main ] || { echo "::error::a release runs only from main, not $REF"; exit 1; }
+          # The release notes are the version's first CHANGES.md entry (scripts/changes-entry.sh, as tag-and-release
+          # reads it), so that entry's heading must be dated: an "Unreleased" one would be published as is.
+          HEADING=$(sh scripts/changes-entry.sh "$VERSION" CHANGES.md | head -n 1) || HEADING=""
+          [[ "$HEADING" =~ ^"### Version $VERSION - "[0-9]{4}-[0-9]{2}-[0-9]{2}[[:space:]]*$ ]] \
+            || { echo "::error::CHANGES.md's first entry for $VERSION has no dated '### Version $VERSION - yyyy-mm-dd' heading"; exit 1; }
+          { echo "release=true"; echo "version=$VERSION"; echo "sha=$(git rev-parse HEAD)"; } >> "$GITHUB_OUTPUT"
+
+  build:
+    # Builds, tests and packs the commit without any publish permission: the dependencies' install scripts and the
+    # tests never run where the OIDC token is available.
+    needs: check
+    if: needs.check.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    outputs:
+      sha256: ${{ steps.pack.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.check.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.x
+      - run: npm ci
+      - run: npm test
+      - name: Pack the public package
+        id: pack
+        # The repository keeps "private": true, so nothing can be published from a checkout by mistake; this step,
+        # and only it, removes it from the copy that is packed.
+        run: |
+          set -euo pipefail
+          npm pkg delete private
+          npm pack --ignore-scripts
+          sha256sum ./*.tgz | tee package.sha256
+          echo "sha256=$(cut -d ' ' -f 1 package.sha256)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-package
+          path: |
+            *.tgz
+            package.sha256
+          if-no-files-found: error
+
+  publish:
+    needs: [check, build]
+    if: needs.check.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    environment: release            # limited to the branch main; npm's trusted publisher names it
+    permissions:
+      contents: read
+      id-token: write               # npm trusted publishing and the provenance statement
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-package
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.x
+          registry-url: https://registry.npmjs.org
+      - name: npm publish --provenance --access public
+        env:
+          DRY_RUN: ${{ inputs.dryRun }}
+          VERSION: ${{ needs.check.outputs.version }}
+          BUILT_SHA256: ${{ needs.build.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          # The tarball is the one the build job packed: its hash is that job's output, not a file next to it.
+          echo "$BUILT_SHA256  ./amazon-amazon-lpg-api-sdk-js-$VERSION.tgz" | sha256sum -c -
+          # Trusted publishing needs npm 11.5.1 or later.
+          node -e 'const [a, b, c] = process.argv[1].split(".").map(Number); process.exit(a > 11 || (a === 11 && (b > 5 || (b === 5 && c >= 1))) ? 0 : 1)' "$(npm --version)" \
+            || { echo "::error::npm $(npm --version) is older than 11.5.1, which trusted publishing needs"; exit 1; }
+          EXTRA=()
+          if [ "$DRY_RUN" = "true" ]; then EXTRA+=(--dry-run); fi
+          npm publish "./amazon-amazon-lpg-api-sdk-js-$VERSION.tgz" --provenance --access public "${EXTRA[@]}"
+
+  tag-and-release:
+    # Only after publish succeeded, so a tag this job makes always names a version that is on npm.
+    needs: [check, build, publish]
+    if: needs.check.outputs.release == 'true' && !inputs.dryRun
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write               # the tag push and the GitHub Release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.check.outputs.sha }}
+          # Kept for the tag push below. This job installs nothing and runs only the published commit's own script.
+          persist-credentials: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-package
+      - name: Tag the published commit, then the GitHub Release with the CHANGES.md entry and the tarball
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.check.outputs.version }}
+          SHA: ${{ needs.check.outputs.sha }}
+          BUILT_SHA256: ${{ needs.build.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          TAG="v$VERSION"
+          # The Release asset is the tarball npm got (the build job's hash, as publish checks it), checked before the tag,
+          # which cannot be moved or deleted once pushed.
+          echo "$BUILT_SHA256  ./amazon-amazon-lpg-api-sdk-js-$VERSION.tgz" | sha256sum -c -
+          # A re-run after the tag was pushed reuses it, if it names this commit (an annotated tag's ^{} line, if any,
+          # is the commit).
+          TAGGED_SHA=$(git ls-remote --tags origin "refs/tags/$TAG" "refs/tags/$TAG^{}" | sort -k 2 | tail -n 1 | cut -f 1)
+          if [ -z "$TAGGED_SHA" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$TAG" -m "Release $VERSION" "$SHA"
+            git push origin "refs/tags/$TAG"
+          elif [ "$TAGGED_SHA" != "$SHA" ]; then
+            echo "::error::$TAG already exists, on $TAGGED_SHA, not on the published $SHA"; exit 1
+          fi
+          # The heading must be this version exactly (1.0.1 selects neither 1.0.10 nor 1.0.1-beta): see the script.
+          sh scripts/changes-entry.sh "$VERSION" CHANGES.md > notes.md \
+            || { echo "::error::CHANGES.md has no entry for $VERSION, or cannot be read"; exit 1; }
+          # A Release that exists is kept, unless it is a draft (gh publishes it only after the upload).
+          if DRAFT=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null); then
+            [ "$DRAFT" = false ] || { echo "::error::the GitHub Release $TAG is a draft: publish or delete it by hand"; exit 1; }
+            echo "::notice::the GitHub Release $TAG already exists"
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" --notes-file notes.md \
+              "./amazon-amazon-lpg-api-sdk-js-$VERSION.tgz"
+          fi

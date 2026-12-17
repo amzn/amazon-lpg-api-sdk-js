@@ -1,0 +1,73 @@
+{
+ "source": "Recorded with JDK 17 by a small Java harness (not published) that calls the Java SDK 1.0.0 (github.com/amzn/amazon-lpg-api-sdk-java, tag v1.0.0): com.amazon.lending.security.util.HashUtils.hmacSha256, hmacSha256Base64, sha256Hex(String) and hexEncode(String).",
+ "hmac": [
+  {
+   "keyHex": "4a656665",
+   "data": "what do ya want for nothing?",
+   "hex": "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843",
+   "base64": "W9zBRr9gdU5qBCQmCJV1x1oAPwidJzmDnexYuWTsOEM="
+  },
+  {
+   "keyHex": "6b",
+   "data": "",
+   "hex": "8bb990c40a7d61cb97597a942125025be50ac8beb74436e3735b98893a7f6620",
+   "base64": "i7mQxAp9YcuXWXqUISUCW+UKyL63RDbjc1uYiTp/ZiA="
+  },
+  {
+   "keyHex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+   "data": "Hi There",
+   "hex": "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7",
+   "base64": "sDRMYdjbOFNcqK/OrwvxK4gdwgDJgz2nJuk3bC4yz/c="
+  },
+  {
+   "keyHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+   "data": "Test Using Larger Than Block-Size Key - Hash Key First",
+   "hex": "60e431591ee0b67f0d8a26aacbf5b77f8e0bc6213728c5140546040f0ee37f54",
+   "base64": "YOQxWR7gtn8Niiaqy/W3f44LxiE3KMUUBUYEDw7jf1Q="
+  },
+  {
+   "keyHex": "7365637265742d6b65792d666f722d7468652d6b69742d33322d627974657321",
+   "data": "000123456789",
+   "hex": "02b277ecd6cac2957981ead0845b2d1175567393b8239e3b4ddecfa9aadf026d",
+   "base64": "ArJ37NbKwpV5gerQhFstEXVWc5O4I547Td7PqarfAm0="
+  },
+  {
+   "keyHex": "00ff",
+   "data": "caf\u00e9 \ud800 \ud83d\ude00",
+   "hex": "a0acf6dbc22e4168d87f2a3e7ba1f062a9c2833e028d88879669c286c8ff6a6d",
+   "base64": "oKz228IuQWjYfyo+e6HwYqnCgz4CjYiHlmnChsj/am0="
+  }
+ ],
+ "sha256": [
+  {
+   "data": "",
+   "sha256Hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "hexEncode": ""
+  },
+  {
+   "data": "abc",
+   "sha256Hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+   "hexEncode": "616263"
+  },
+  {
+   "data": "Hello",
+   "sha256Hex": "185f8db32271fe25f561a6fc938b2e264306ec304eda518007d1764826381969",
+   "hexEncode": "48656c6c6f"
+  },
+  {
+   "data": "caf\u00e9",
+   "sha256Hex": "850f7dc43910ff890f8879c0ed26fe697c93a067ad93a7d50f466a7028a9bf4e",
+   "hexEncode": "636166c3a9"
+  },
+  {
+   "data": "\ud800",
+   "sha256Hex": "8a8de823d5ed3e12746a62ef169bcf372be0ca44f0a1236abc35df05d96928e1",
+   "hexEncode": "3f"
+  },
+  {
+   "data": "\ud83d\ude00",
+   "sha256Hex": "f0443a342c5ef54783a111b51ba56c938e474c32324d90c3a60c9c8e3a37e2d9",
+   "hexEncode": "f09f9880"
+  }
+ ]
+}

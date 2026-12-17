@@ -1,0 +1,97 @@
+{
+ "source": "Recorded with JDK 17 by a small Java harness (not published) on the Java SDK 1.0.0 (github.com/amzn/amazon-lpg-api-sdk-java, tag v1.0.0) and its dependencies: the SDK's JSON write of {\"k\": in} (google-http-client's JacksonFactory generator, as com.amazon.lending.http.impl.LPGHttpContent.writeTo serialises a request model before signing and encrypting it), as UTF-8 bytes.",
+ "json": [
+  {
+   "in": "",
+   "utf8Hex": "7b226b223a22227d"
+  },
+  {
+   "in": "plain",
+   "utf8Hex": "7b226b223a22706c61696e227d"
+  },
+  {
+   "in": "\"quoted\"",
+   "utf8Hex": "7b226b223a225c2271756f7465645c22227d"
+  },
+  {
+   "in": "back\\slash",
+   "utf8Hex": "7b226b223a226261636b5c5c736c617368227d"
+  },
+  {
+   "in": "a/b",
+   "utf8Hex": "7b226b223a22612f62227d"
+  },
+  {
+   "in": "\b\f\n\r\t",
+   "utf8Hex": "7b226b223a225c625c665c6e5c725c74227d"
+  },
+  {
+   "in": "\u0000",
+   "utf8Hex": "7b226b223a225c7530303030227d"
+  },
+  {
+   "in": "\u0001\u001f",
+   "utf8Hex": "7b226b223a225c75303030315c7530303146227d"
+  },
+  {
+   "in": "\u007f",
+   "utf8Hex": "7b226b223a227f227d"
+  },
+  {
+   "in": "caf\u00e9 \u20ac",
+   "utf8Hex": "7b226b223a22636166c3a920e282ac227d"
+  },
+  {
+   "in": "\u2028\u2029",
+   "utf8Hex": "7b226b223a22e280a8e280a9227d"
+  },
+  {
+   "in": "\ud83d\ude00",
+   "utf8Hex": "7b226b223a22f09f9880227d"
+  },
+  {
+   "in": "\ud800",
+   "utf8Hex": "7b226b223a223f227d"
+  },
+  {
+   "in": "\udfff",
+   "utf8Hex": "7b226b223a223f227d"
+  },
+  {
+   "in": "x\ud83dy",
+   "utf8Hex": "7b226b223a22783f79227d"
+  },
+  {
+   "in": "\ude00\ud83d",
+   "utf8Hex": "7b226b223a223f3f227d"
+  },
+  {
+   "in": "\\u0001",
+   "utf8Hex": "7b226b223a225c5c7530303031227d"
+  },
+  {
+   "in": "\\\u0001",
+   "utf8Hex": "7b226b223a225c5c5c7530303031227d"
+  },
+  {
+   "in": "\\\\\u001f",
+   "utf8Hex": "7b226b223a225c5c5c5c5c7530303146227d"
+  },
+  {
+   "in": "\\\ud800",
+   "utf8Hex": "7b226b223a225c5c3f227d"
+  },
+  {
+   "in": "\\ud800",
+   "utf8Hex": "7b226b223a225c5c7564383030227d"
+  },
+  {
+   "in": "\u00ad\u0600\ufeff",
+   "utf8Hex": "7b226b223a22c2add880efbbbf227d"
+  },
+  {
+   "in": "\ufffd",
+   "utf8Hex": "7b226b223a22efbfbd227d"
+  }
+ ]
+}

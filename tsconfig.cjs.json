@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "module": "node16", "moduleResolution": "node16", "rootDir": ".build/cjs/src", "outDir": "dist/cjs" },
+  "include": [".build/cjs/src"]
+}

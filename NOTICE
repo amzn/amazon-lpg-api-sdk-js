@@ -1,1 +1,12 @@
+Amazon Lending Partner Gateway (LPG) API SDK for JavaScript
 Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+
+The SDK depends on the following third-party packages (licence as an SPDX identifier). npm installs them from the
+npm registry, each under its own licence; none of them is bundled in this package.
+
+- jose (MIT): Copyright (c) 2018 Filip Skokan
+- @aws-sdk/* (Apache-2.0): Copyright Amazon.com, Inc. or its affiliates
+- @aws/* (Apache-2.0): Copyright Amazon.com, Inc. or its affiliates
+- @smithy/* (Apache-2.0): Copyright Amazon.com, Inc. or its affiliates
+- bowser (MIT): Copyright 2015, Dustin Diaz
+- tslib (0BSD): Copyright (c) Microsoft Corporation
